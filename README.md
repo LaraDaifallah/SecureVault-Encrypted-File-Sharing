@@ -2,13 +2,24 @@
 
 # 🔐 SecureVault
 
-**Encrypted document sharing on a server you don't trust.**
+### 🕵️ Encrypted document sharing on a server you don't trust.
 
-[Demo video](https://drive.google.com/file/d/1FTbIxETZ7RjuhxpHSZO8-puomnyNXUFB/view) · [Design report](report/SecureVault_Report.pdf) · [Design decisions](docs/DESIGN.md) · [Slides](slides/SecureVault.pdf)
+[![Tests](https://github.com/LaraDaifallah/SecureVault-Encrypted-File-Sharing/actions/workflows/tests.yml/badge.svg)](https://github.com/LaraDaifallah/SecureVault-Encrypted-File-Sharing/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/Python-3-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Crypto](https://img.shields.io/badge/crypto-written_from_scratch-8e44ad?style=for-the-badge)
+![License](https://img.shields.io/badge/license-MIT-2ecc71?style=for-the-badge)
+
+![AES-256-GCM](https://img.shields.io/badge/AES--256--GCM-encryption-34495e?style=flat-square)
+![X25519](https://img.shields.io/badge/X25519-key_agreement-34495e?style=flat-square)
+![Ed25519](https://img.shields.io/badge/Ed25519-signatures-34495e?style=flat-square)
+![Argon2id](https://img.shields.io/badge/Argon2id-passwords-34495e?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-236_passing-27ae60?style=flat-square)
+
+▶️ [Demo video](https://drive.google.com/file/d/1FTbIxETZ7RjuhxpHSZO8-puomnyNXUFB/view) · 📄 [Design report](report/SecureVault_Report.pdf) · 🧠 [Design decisions](docs/DESIGN.md) · 🎞️ [Slides](slides/SecureVault.pdf)
 
 </div>
 
-Our final project for ENCS4320 (Applied Cryptography) at Birzeit University.
+🎓 Our final project for ENCS4320 (Applied Cryptography) at Birzeit University.
 
 Layla wants to share her thesis with Omar through a server neither of them trusts. SecureVault makes that safe: the server stores every byte but can't read any of them, and Omar's client checks the content, the metadata, the sender and the version of every file before it opens it. An attacker who controls the network can flip bytes, rename files, replay old versions and swap keys, and every one of those attempts is caught.
 
@@ -16,30 +27,30 @@ Layla wants to share her thesis with Omar through a server neither of them trust
 > **Educational project. Do not use it to protect real data.**
 > We implemented SHA-256/512, HMAC, HKDF, AES, GCM, X25519 and Ed25519 ourselves to learn how they work. The code passes the official test vectors, but it has not been audited, is not constant-time, and is far slower than production libraries. For real systems, use a vetted library such as `cryptography` or libsodium.
 
-## Contents
+## 🗂️ Contents
 
-- [Highlights](#highlights)
-- [Demo](#demo)
-- [How it works](#how-it-works)
-- [Security properties](#security-properties)
-- [Getting started](#getting-started)
-- [Running the system](#running-the-system)
-- [Demo walkthrough](#demo-walkthrough)
-- [Project structure](#project-structure)
-- [Limitations](#limitations)
-- [Team](#team)
+- ✨ [Highlights](#-highlights)
+- 🎬 [Demo](#-demo)
+- ⚙️ [How it works](#%EF%B8%8F-how-it-works)
+- 🛡️ [Security properties](#%EF%B8%8F-security-properties)
+- 🚀 [Getting started](#-getting-started)
+- ▶️ [Running the system](#%EF%B8%8F-running-the-system)
+- 🦹 [Demo walkthrough](#-demo-walkthrough)
+- 📁 [Project structure](#-project-structure)
+- 🚧 [Limitations](#-limitations)
+- 👥 [Team](#-team)
 
-## Highlights
+## ✨ Highlights
 
-- **All cryptography on the client.** The server only stores and relays opaque bytes.
-- **Cryptography written from scratch**: SHA-256/512, HMAC, HKDF, AES-256, GCM, X25519 and Ed25519, tested against official NIST/RFC vectors and a reference library. Only Argon2id comes from a library.
-- **No passwords on the server.** Argon2id at 384 MiB, a salt per user, and a login challenge answered with HMAC.
-- **Proof of origin.** Every file is signed with Ed25519, and a third party can check the signature with no account and no server.
-- **Key trust without a CA.** Keys are pinned on first use and confirmed with a 20-digit safety number.
-- **A real attacker in the loop.** A proxy sits on the network and tampers with traffic live during the demo.
-- **236 tests**, run on every push.
+- 💻 **All cryptography on the client.** The server only stores and relays opaque bytes.
+- 🧮 **Cryptography written from scratch**: SHA-256/512, HMAC, HKDF, AES-256, GCM, X25519 and Ed25519, tested against official NIST/RFC vectors and a reference library. Only Argon2id comes from a library.
+- 🔒 **No passwords on the server.** Argon2id at 384 MiB, a salt per user, and a login challenge answered with HMAC.
+- ✍️ **Proof of origin.** Every file is signed with Ed25519, and a third party can check the signature with no account and no server.
+- 🤝 **Key trust without a CA.** Keys are pinned on first use and confirmed with a 20-digit safety number.
+- 🦹 **A real attacker in the loop.** A proxy sits on the network and tampers with traffic live during the demo.
+- 🧪 **236 tests**, run on every push.
 
-## Demo
+## 🎬 Demo
 
 ▶️ **[Watch the demo video](https://drive.google.com/file/d/1FTbIxETZ7RjuhxpHSZO8-puomnyNXUFB/view)**: sign-up, sharing, and the attacker's flip, rename, replay and key swap getting rejected.
 
@@ -47,11 +58,11 @@ The graphical client. Left: Layla compares the safety number with Omar and has t
 
 ![SecureVault GUI: safety number check and a rejected download](docs/images/gui.png)
 
-## How it works
+## ⚙️ How it works
 
 ![SecureVault architecture](docs/images/architecture.svg)
 
-### Key hierarchy
+### 🔑 Key hierarchy
 
 Each layer only unlocks the one below it. Changing the password re-locks the 92-byte key blob and nothing else.
 
@@ -67,7 +78,7 @@ flowchart TD
     D -->|"AES-256-GCM"| F["Encrypted file"]
 ```
 
-### Sharing a file
+### 📤 Sharing a file
 
 The file is encrypted once. Sharing with someone new only adds a small grant for them.
 
@@ -86,7 +97,7 @@ sequenceDiagram
     O->>O: unwrap, decrypt, verify signature, check version
 ```
 
-### Opening a file
+### 📥 Opening a file
 
 Omar's client runs five checks in a fixed order. Nothing is shown or saved until all of them pass.
 
@@ -100,7 +111,7 @@ flowchart LR
     R -.-> X3["stale version"]
 ```
 
-## Security properties
+## 🛡️ Security properties
 
 | Property | How SecureVault provides it |
 |---|---|
@@ -112,7 +123,7 @@ flowchart LR
 | ⏱️ Freshness | Login challenge, signed timestamp + nonce on every request, signed version numbers |
 | 🏷️ Metadata binding | Metadata is the GCM AAD, and its hash is inside the signature |
 
-### Primitives
+### 🧱 Primitives
 
 | Primitive | Used for | Checked against |
 |---|---|---|
@@ -127,7 +138,7 @@ flowchart LR
 
 Every primitive is also cross-checked against the `cryptography` library (or `hashlib`) on random inputs. The `cryptography` package is only used in the tests and the benchmark, never by the system itself.
 
-## Getting started
+## 🚀 Getting started
 
 You need Python 3.12 or newer.
 
@@ -147,7 +158,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Tests
+### 🧪 Tests
 
 ```bash
 python -m pytest tests
@@ -159,7 +170,7 @@ The full run takes about 2.5 minutes, mostly because of one SHA-256 test on a 10
 python -m pytest tests -k "not large_input"
 ```
 
-## Running the system
+## ▶️ Running the system
 
 Each program runs in its own terminal, in this order:
 
@@ -205,7 +216,7 @@ For `<doc>` you can type just the first few characters of the id that `list` sho
 
 </details>
 
-## Demo walkthrough
+## 🦹 Demo walkthrough
 
 Real output from the attacker proxy and the recipient's client:
 
@@ -228,7 +239,7 @@ Real output from the attacker proxy and the recipient's client:
 
 Put the attacker back on `mode pass` between steps.
 
-### Other scripts
+### 🧰 Other scripts
 
 | Script | What it shows |
 |---|---|
@@ -236,7 +247,7 @@ Put the attacker back on `mode pass` between steps.
 | `tools/bench_ecc_vs_rsa.py` | Curve25519 vs RSA-3072 at the same security level |
 | `tools/crack_estimate.py` | how long an offline attack on a stolen database would take |
 
-## Project structure
+## 📁 Project structure
 
 ```text
 SecureVault/
@@ -257,7 +268,7 @@ SecureVault/
 └── experiments/         our first try at a password KDF, not used anymore
 ```
 
-### Secrets
+### 🤫 Secrets
 
 Nothing secret is in the repo. Everything is created locally when you run the programs, and `.gitignore` keeps it out of git:
 
@@ -269,7 +280,7 @@ Nothing secret is in the repo. Everything is created locally when you run the pr
 
 Private keys are never saved in plain form. They're stored on the server, locked with a key that comes from your password, and only unlocked in memory after you log in.
 
-## Limitations
+## 🚧 Limitations
 
 We list these honestly; the full discussion is in the [report](report/SecureVault_Report.pdf).
 
@@ -280,7 +291,7 @@ We list these honestly; the full discussion is in the [report](report/SecureVaul
 - The pure-Python code is not constant-time, and GCM runs at about 105 KiB/s.
 - The server still sees file names, sizes, times and who shares with whom.
 
-## Team
+## 👥 Team
 
 | Name | GitHub |
 |---|---|
@@ -288,6 +299,14 @@ We list these honestly; the full discussion is in the [report](report/SecureVaul
 | Lara Daifallah | [@LaraDaifallah](https://github.com/LaraDaifallah) |
 | Razan Shalabi | [@Razan-Shalabi](https://github.com/Razan-Shalabi) |
 
-## License
+## 📜 License
 
 Released under the [MIT License](LICENSE). See the warning at the top: this code is for learning, not for protecting real data.
+
+<div align="center">
+
+<br>
+
+**🔐 The server keeps every byte and learns nothing. Leave a ⭐ if that's your kind of magic!**
+
+</div>
